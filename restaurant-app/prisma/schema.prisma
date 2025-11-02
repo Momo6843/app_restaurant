@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("employe") // admin ou employe
+  createdAt DateTime @default(now())
+
+  orders    Order[]
+}
+
+model Product {
+  id        Int          @id @default(autoincrement())
+  name      String
+  price     Float
+  category  String
+  createdAt DateTime     @default(now())
+  orderProducts OrderProduct[]
+}
+
+model Order {
+  id        Int          @id @default(autoincrement())
+  type      String       // sur place / emporter
+  total     Float
+  status    String       @default("en cours")
+  createdAt DateTime     @default(now())
+  orderProducts OrderProduct[]  
+  payments  Payment[]
+
+  user      User         @relation(fields: [userId], references: [id])
+  userId    Int
+}
+
+model OrderProduct {
+  id        Int      @id @default(autoincrement())
+  order     Order    @relation(fields: [orderId], references: [id])
+  orderId   Int
+  product   Product  @relation(fields: [productId], references: [id])
+  productId Int
+  quantity  Int
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  order     Order    @relation(fields: [orderId], references: [id])
+  orderId   Int
+  method    String
+  amount    Float
+  createdAt DateTime @default(now())
+}
+
